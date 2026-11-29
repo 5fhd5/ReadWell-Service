@@ -261,7 +261,7 @@ than handwritten logic.
 
 ### 5.1 Automated Tests
 
-The repository contains 24 automated tests across seven suites:
+The repository contains 24 automated tests across six suites:
 
 - shared request validation and lifecycle rules;
 - full shared contract access and serialization;
@@ -289,6 +289,12 @@ The final result is:
 - all module JaCoCo line thresholds passed;
 - final Detekt findings: zero;
 - both executable jars built.
+
+| Module | Line coverage | Branch coverage |
+|---|---:|---:|
+| `shared` | 88.82% | 40.52% |
+| `server` | 89.72% | 54.88% |
+| `cli` | 77.50% | 51.47% |
 
 `[INSERT SCREENSHOT OF CLEAN CHECK HERE]`
 
