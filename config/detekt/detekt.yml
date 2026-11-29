@@ -1,0 +1,20 @@
+complexity:
+  LongMethod:
+    threshold: 120
+  LongParameterList:
+    functionThreshold: 14
+    constructorThreshold: 14
+  TooManyFunctions:
+    thresholdInFiles: 30
+    thresholdInClasses: 30
+  NestedBlockDepth:
+    threshold: 5
+
+style:
+  MagicNumber:
+    ignoreNumbers: ["-1", "0", "1", "2", "3", "4", "5", "8", "10", "100"]
+  MaxLineLength:
+    maxLineLength: 150
+  ReturnCount:
+    max: 6
+

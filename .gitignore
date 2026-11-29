@@ -1,0 +1,16 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+**/build/
+out/
+*.iml
+*.log
+*.db
+*.db-shm
+*.db-wal
+data/
+.env
+.DS_Store
+Thumbs.db
+
