@@ -1,0 +1,32 @@
+name: Team task
+description: Track an Assignment 2 implementation task
+title: "[Task] "
+labels: ["task"]
+body:
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: GitHub username of the accountable team member
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      options:
+        - Backlog
+        - Ready
+        - In progress
+        - Review
+        - Done
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: State objectively testable completion criteria.
+    validations:
+      required: true
+
