@@ -74,6 +74,7 @@ subprojects {
 
     tasks.named("check") {
         dependsOn("detekt")
+        dependsOn("jacocoTestReport")
         dependsOn("jacocoTestCoverageVerification")
     }
 }
