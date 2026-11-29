@@ -1,0 +1,407 @@
+openapi: 3.1.0
+info:
+  title: ReadWell API
+  version: 1.0.0
+  description: REST API for a personal reading-list service.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Health
+  - name: Books
+  - name: Activity
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Service and database health
+      responses:
+        "200":
+          description: Service and database are available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: Database is unavailable
+  /api/v1/books:
+    get:
+      tags: [Books]
+      summary: List and filter books
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/ReadingStatus"
+        - name: priority
+          in: query
+          schema:
+            $ref: "#/components/schemas/Priority"
+        - name: sort
+          in: query
+          schema:
+            $ref: "#/components/schemas/BookSort"
+      responses:
+        "200":
+          description: Books ordered according to the query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookListResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    post:
+      tags: [Books]
+      summary: Create a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookRequest"
+      responses:
+        "201":
+          description: Book created
+          headers:
+            Location:
+              description: Canonical resource location
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          $ref: "#/components/responses/MalformedRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/books/search:
+    get:
+      tags: [Books]
+      summary: Search title, author, and tags
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+      responses:
+        "200":
+          description: Matching books
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookListResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/books/{id}:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    get:
+      tags: [Books]
+      summary: Get one book
+      responses:
+        "200":
+          description: Book found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Books]
+      summary: Remove a book
+      responses:
+        "204":
+          description: Book removed
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/books/{id}/progress:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    post:
+      tags: [Books]
+      summary: Record current-page progress for a READING book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressRequest"
+      responses:
+        "200":
+          description: Progress updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/books/{id}/status:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    post:
+      tags: [Books]
+      summary: Change reading status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusRequest"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/history:
+    get:
+      tags: [Activity]
+      summary: Recent activity, newest first
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: Activity entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityListResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/statistics:
+    get:
+      tags: [Activity]
+      summary: Reading-list aggregate statistics
+      responses:
+        "200":
+          description: Summary values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatisticsResponse"
+components:
+  parameters:
+    BookId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ValidationError:
+      description: One or more request fields are invalid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    MalformedRequest:
+      description: Request body or parameter syntax is malformed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    Conflict:
+      description: Request conflicts with existing state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    NotFound:
+      description: Resource does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+  schemas:
+    Priority:
+      type: string
+      enum: [LOW, MEDIUM, HIGH]
+    ReadingStatus:
+      type: string
+      enum: [TO_READ, READING, FINISHED]
+    BookSort:
+      type: string
+      enum: [PRIORITY, TITLE, RECENT]
+    CreateBookRequest:
+      type: object
+      required: [title, author, publicationYear, totalPages, priority]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        author:
+          type: string
+          minLength: 1
+          maxLength: 80
+        publicationYear:
+          type: integer
+          minimum: 1000
+        totalPages:
+          type: integer
+          minimum: 1
+          maximum: 20000
+        priority:
+          $ref: "#/components/schemas/Priority"
+        tags:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+    ProgressRequest:
+      type: object
+      required: [pages]
+      properties:
+        pages:
+          type: integer
+          minimum: 0
+    StatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/ReadingStatus"
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+    Book:
+      type: object
+      required:
+        [id, title, author, publicationYear, totalPages, priority, status, progressPages, tags, addedAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        author:
+          type: string
+        publicationYear:
+          type: integer
+        totalPages:
+          type: integer
+        priority:
+          $ref: "#/components/schemas/Priority"
+        status:
+          $ref: "#/components/schemas/ReadingStatus"
+        progressPages:
+          type: integer
+        rating:
+          type: integer
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+        addedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BookListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        total:
+          type: integer
+    Activity:
+      type: object
+      required: [occurredAt, kind, bookId, detail]
+      properties:
+        occurredAt:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum: [BOOK_ADDED, PROGRESS_RECORDED, STATUS_CHANGED, BOOK_REMOVED]
+        bookId:
+          type: string
+        detail:
+          type: string
+    ActivityListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+    StatisticsResponse:
+      type: object
+      properties:
+        totalBooks:
+          type: integer
+        toRead:
+          type: integer
+        reading:
+          type: integer
+        finished:
+          type: integer
+        averageRating:
+          type: number
+          nullable: true
+        totalPagesRead:
+          type: integer
+        topTags:
+          type: array
+          items:
+            type: object
+            properties:
+              tag:
+                type: string
+              count:
+                type: integer
+    HealthResponse:
+      type: object
+      required: [status, version, database]
+      properties:
+        status:
+          type: string
+        version:
+          type: string
+        database:
+          type: string
+    ApiError:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+        requestId:
+          type: string
