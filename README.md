@@ -120,6 +120,12 @@ JaCoCo generates HTML/XML reports and enforces a minimum line ratio of 65% in
 each module. Detekt analysis is part of `check`. Kotlin warnings are treated as
 errors.
 
+| Module | Line coverage | Branch coverage |
+|---|---:|---:|
+| `shared` | 88.82% | 40.52% |
+| `server` | 89.72% | 54.88% |
+| `cli` | 77.50% | 51.47% |
+
 ## CI/CD and releases
 
 `.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and version
