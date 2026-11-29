@@ -261,7 +261,7 @@ than handwritten logic.
 
 ### 5.1 Automated Tests
 
-The repository contains 24 automated tests across seven suites:
+The repository contains 24 automated tests across six suites:
 
 - shared request validation and lifecycle rules;
 - full shared contract access and serialization;
