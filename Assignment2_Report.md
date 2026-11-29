@@ -290,6 +290,12 @@ The final result is:
 - final Detekt findings: zero;
 - both executable jars built.
 
+| Module | Line coverage | Branch coverage |
+|---|---:|---:|
+| `shared` | 88.82% | 40.52% |
+| `server` | 89.72% | 54.88% |
+| `cli` | 77.50% | 51.47% |
+
 `[INSERT SCREENSHOT OF CLEAN CHECK HERE]`
 
 ### 5.3 API Contract Evidence
