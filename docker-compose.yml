@@ -1,0 +1,17 @@
+services:
+  api:
+    build:
+      context: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - readwell-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  readwell-data:
+

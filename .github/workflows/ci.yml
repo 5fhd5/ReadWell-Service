@@ -1,0 +1,84 @@
+name: Quality and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: quality-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, test, analyse, and package
+        run: ./gradlew clean check releaseArtifacts
+
+      - name: Verify release artifacts
+        run: |
+          test -f build/release/readwell-server-1.0.0-all.jar
+          test -f build/release/readwell-cli-1.0.0-all.jar
+          sha256sum build/release/*.jar > build/release/SHA256SUMS
+
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: |
+            **/build/reports/tests/test
+            **/build/reports/jacoco/test/html
+            **/build/reports/detekt
+          if-no-files-found: warn
+
+      - name: Upload versioned artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: readwell-artifacts
+          path: build/release/
+
+  release:
+    name: publish-tag-release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download verified artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: readwell-artifacts
+          path: release
+
+      - name: Publish GitHub release from Git history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${GITHUB_REF_NAME}" release/*
+          --title "ReadWell ${GITHUB_REF_NAME}"
+          --generate-notes
+          --verify-tag
+
